@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useEffect, useRef, useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -67,7 +67,7 @@ export function TaskDialog({ open, onOpenChange, task }: TaskDialogProps) {
   });
 
   const action = isEditMode ? updateTaskAction.bind(null, task.id) : createTaskAction;
-  const [state, formAction] = useFormState(action, { message: '' });
+  const [state, formAction] = useActionState(action, { message: '' });
 
   useEffect(() => {
     if (state.message && !state.errors) {
