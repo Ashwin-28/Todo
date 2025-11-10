@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { format, isPast, formatDistanceToNow } from 'date-fns';
 import { Task } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -29,14 +29,25 @@ export function TaskCard({ task }: TaskCardProps) {
   const [isDone, setIsDone] = useState(task.status === 'done');
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [dueDateText, setDueDateText] = useState('');
+
+  const dueDate = new Date(task.dueDate);
+  const isOverdue = isPast(dueDate) && task.status !== 'done';
+
+  useEffect(() => {
+    const formattedDueDate = isDone
+      ? 'Completed'
+      : isOverdue
+      ? `Overdue ${formatDistanceToNow(dueDate, { addSuffix: true })}`
+      : format(dueDate, 'MMM d');
+    setDueDateText(formattedDueDate);
+  }, [isDone, isOverdue, dueDate]);
+
 
   const handleStatusChange = async (checked: boolean) => {
     setIsDone(checked);
     await updateTaskStatusAction(task.id, checked ? 'done' : 'todo');
   };
-
-  const dueDate = new Date(task.dueDate);
-  const isOverdue = isPast(dueDate) && task.status !== 'done';
 
   return (
     <>
@@ -78,12 +89,12 @@ export function TaskCard({ task }: TaskCardProps) {
         <CardFooter className="flex justify-between items-center text-sm">
           <div
             className={cn(
-              'font-medium',
+              'font-medium min-h-[20px]',
               isOverdue ? 'text-destructive' : 'text-muted-foreground',
               isDone && 'text-muted-foreground'
             )}
           >
-            {isDone ? 'Completed' : isOverdue ? `Overdue ${formatDistanceToNow(dueDate, { addSuffix: true })}` : format(dueDate, 'MMM d')}
+            {dueDateText}
           </div>
           <div className="flex items-center gap-2">
             <AiPrioritySuggester task={task} />
